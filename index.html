@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Datos Interactivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="icon" type="image/png" href="https://img.icons8.com/?size=80&id=kAbmlo5qGCQk&format=png">
+</head>
+
+
+<body class="bg-gray-100 text-gray-900 transition-colors duration-300 p-4">
+
+    <!-- Encabezado y control de modo oscuro -->
+    <header class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">Panel de Ventas</h1>
+        <button id="theme-toggle" class="p-2 rounded-full bg-white shadow-md hover:bg-gray-200 transition-colors duration-200">
+            <svg id="moon-icon" class="w-6 h-6 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                <path d="M17.293 13.532A9 9 0 018.568 2.001a1 1 0 00-.776 1.76l.16.113A7 7 0 0015.657 12.35l.113.16a1 1 0 001.442-.48z" clip-rule="evenodd" fill-rule="evenodd"></path>
+            </svg>
+
+            <svg id="sun-icon" class="hidden w-6 h-6 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm3.879 1.879a1 1 0 010 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 10a1 1 0 110-2h1a1 1 0 110 2h-1zm-1.879 3.879a1 1 0 01-1.414 0l-.707-.707a1 1 0 111.414-1.414l.707.707a1 1 0 010 1.414zM10 18a1 1 0 110-2h1a1 1 0 110 2h-1zm-3.879-1.879a1 1 0 01-1.414 0l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 0zM2 10a1 1 0 110-2h1a1 1 0 110 2H2zm1.879-3.879a1 1 0 011.414 0l.707.707a1 1 0 01-1.414 1.414l-.707-.707a1 1 0 010-1.414zM10 13a3 3 0 110-6 3 3 0 010 6z"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Controles de filtro -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <h2 class="text-xl font-semibold mb-4">Filtros de Datos</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label for="date-range" class="block text-sm font-medium text-gray-500 mb-1">Rango de Fechas</label>
+                <select id="date-range" class="w-full rounded-md border-0 py-1.5 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                    <option value="last_7_days">Últimos 7 días</option>
+                    <option value="last_30_days">Últimos 30 días</option>
+                    <option value="last_90_days">Últimos 90 días</option>
+                    <option value="this_year">Este Año</option>
+                </select>
+            </div>
+            <div>
+                <label for="product-category" class="block text-sm font-medium text-gray-500 mb-1">Categoría de Producto</label>
+                <select id="product-category" class="w-full rounded-md border-0 py-1.5 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                    <option value="all">Todas</option>
+                    <option value="electronics">Electrónicos</option>
+                    <option value="clothing">Ropa</option>
+                    <option value="home_goods">Artículos para el hogar</option>
+                </select>
+            </div>
+            <div>
+                <label for="region" class="block text-sm font-medium text-gray-500 mb-1">Región</label>
+                <select id="region" class="w-full rounded-md border-0 py-1.5 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                    <option value="all">Todas</option>
+                    <option value="north">Norte</option>
+                    <option value="south">Sur</option>
+                    <option value="east">Este</option>
+                    <option value="west">Oeste</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedores de las gráficas -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Gráfica de ingresos -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold mb-4">Ingresos por día</h2>
+            <canvas id="revenue-chart"></canvas>
+        </div>
+        <!-- Gráfica de ventas por categoría -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold mb-4">Ventas por Categoría</h2>
+            <canvas id="category-chart"></canvas>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <footer class="mt-6 text-center text-sm text-gray-500">
+        <p>&copy; 2024 Dashboard de Datos Interactivos. Creado para el portafolio.</p>
+    </footer>
+
+    <script src="js/index.js"></script>
+
+</body>
+</html>
